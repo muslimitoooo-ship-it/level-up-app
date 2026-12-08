@@ -5,14 +5,19 @@ import { useTheme } from "@/components/ThemeProvider";
 
 interface HeaderProps {
   streakDays: number;
+  visible?: boolean;
 }
 
-export function Header({ streakDays }: HeaderProps) {
+export function Header({ streakDays, visible = true }: HeaderProps) {
   const { theme, mounted, toggleTheme } = useTheme();
   const isDark = !mounted || theme === "dark";
 
   return (
-    <header className="sticky top-0 z-30 glass-bar border-b pt-safe px-4 pb-3 transition-colors duration-200">
+    <header
+      className={`sticky top-0 z-30 border-b border-slate-200/85 bg-[#F8FAFC]/92 backdrop-blur-md pt-safe px-4 pb-3 transition-[transform,background-color,border-color] duration-300 ease-out will-change-transform dark:border-white/10 dark:bg-[#0B0F19]/92 ${
+        visible ? "translate-y-0" : "-translate-y-full pointer-events-none"
+      }`}
+    >
       <div className="flex items-center justify-between gap-2">
         {/* Brand Identity */}
         <div className="flex items-center gap-2.5 min-w-0">

@@ -6,6 +6,7 @@ import type { TabId } from "@/types/rpg";
 interface BottomNavProps {
   activeTab: TabId;
   onSelectTab: (tab: TabId) => void;
+  visible?: boolean;
 }
 
 interface NavItem {
@@ -21,12 +22,21 @@ const NAV_ITEMS: readonly NavItem[] = [
   { id: "stats", label: "Stats", icon: BarChart3 },
 ] as const;
 
-export function BottomNav({ activeTab, onSelectTab }: BottomNavProps) {
+export function BottomNav({
+  activeTab,
+  onSelectTab,
+  visible = true,
+}: BottomNavProps) {
   return (
-    <nav
-      aria-label="Primary navigation"
-      className="fixed bottom-0 left-1/2 z-40 w-full max-w-[430px] -translate-x-1/2 glass-bar border-t px-3 pt-2 pb-safe transition-colors duration-200"
-    >
+    <div className="pointer-events-none fixed bottom-0 left-1/2 z-40 w-full max-w-[430px] -translate-x-1/2">
+      <nav
+        aria-label="Primary navigation"
+        className={`w-full border-t border-slate-200/90 bg-white/95 px-3 pt-2 pb-safe shadow-[0_-8px_24px_-12px_rgba(15,23,42,0.12)] backdrop-blur-md transition-[transform,background-color,border-color] duration-300 ease-out will-change-transform dark:border-white/12 dark:bg-[#0B0F19]/95 dark:shadow-[0_-12px_28px_-10px_rgba(2,6,23,0.85)] ${
+          visible
+            ? "pointer-events-auto translate-y-0"
+            : "pointer-events-none translate-y-full"
+        }`}
+      >
       <ul className="grid grid-cols-4 gap-1">
         {NAV_ITEMS.map(({ id, label, icon: Icon }) => {
           const isActive = activeTab === id;
@@ -79,6 +89,7 @@ export function BottomNav({ activeTab, onSelectTab }: BottomNavProps) {
           );
         })}
       </ul>
-    </nav>
+      </nav>
+    </div>
   );
 }

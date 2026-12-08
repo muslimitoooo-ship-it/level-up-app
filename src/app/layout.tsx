@@ -84,7 +84,7 @@ export default function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
-      <body className="font-sans antialiased overflow-x-hidden selection:bg-sky-400/25 selection:text-sky-200">
+      <body className="font-sans antialiased overflow-x-clip selection:bg-sky-400/25 selection:text-sky-200">
         <ThemeProvider>
           <RpgProvider>{children}</RpgProvider>
         </ThemeProvider>
