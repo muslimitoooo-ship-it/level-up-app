@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { BottomNav } from "@/components/BottomNav";
 import { FocusView } from "@/components/FocusView";
 import { Header } from "@/components/Header";
@@ -14,12 +14,10 @@ import { QuickSummaryStrip } from "@/components/QuickSummaryStrip";
 import { RadarStats } from "@/components/RadarStats";
 import { useRpg } from "@/components/RpgProvider";
 import { StatsView } from "@/components/StatsView";
-import { useSmartScrollBars } from "@/hooks/useSmartScrollBars";
 import type { TabId } from "@/types/rpg";
 
 export function AppShell() {
   const [activeTab, setActiveTab] = useState<TabId>("home");
-  const { headerVisible, bottomNavVisible } = useSmartScrollBars(activeTab);
   const {
     state,
     overallProgress,
@@ -30,13 +28,20 @@ export function AppShell() {
     focusMinutesToday,
   } = useRpg();
 
+  const handleSelectTab = useCallback((tab: TabId) => {
+    setActiveTab(tab);
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+    }
+  }, []);
+
   return (
     <div className="min-h-dvh w-full bg-[var(--bg-outer)] transition-colors duration-200 sm:flex sm:justify-center">
       {/* Mobile-First App Container (Centered 430px frame on desktop) */}
       <div className="relative mx-auto flex min-h-dvh w-full max-w-[430px] flex-col overflow-x-clip bg-[var(--bg-app)] text-[var(--text-primary)] transition-colors duration-200 sm:border-x sm:border-slate-300/75 sm:shadow-[0_0_80px_-15px_rgba(15,23,42,0.18)] dark:sm:border-white/10 dark:sm:shadow-[0_0_100px_-20px_rgba(56,189,248,0.14)]">
-        <Header streakDays={state.streakDays} visible={headerVisible} />
+        <Header streakDays={state.streakDays} />
 
-        <main className="flex-1 px-4 pt-4 pb-32 pb-nav-safe">
+        <main className="flex-1 px-4 pt-4 pb-28 pb-nav-safe">
           {activeTab === "home" && (
             <div key="home" className="animate-tab-in flex flex-col gap-4">
               <PlayerCard
@@ -51,7 +56,7 @@ export function AppShell() {
                 completedQuests={dailyQuestsCompleted}
                 totalQuests={dailyQuestsTotal}
                 focusMinutesToday={focusMinutesToday}
-                onOpenQuests={() => setActiveTab("quests")}
+                onOpenQuests={() => handleSelectTab("quests")}
               />
             </div>
           )}
@@ -61,11 +66,7 @@ export function AppShell() {
           {activeTab === "stats" && <StatsView key="stats" />}
         </main>
 
-        <BottomNav
-          activeTab={activeTab}
-          onSelectTab={setActiveTab}
-          visible={bottomNavVisible}
-        />
+        <BottomNav activeTab={activeTab} onSelectTab={handleSelectTab} />
 
         {/* Global Celebration Modals */}
         <MilestoneUnlockedModal />
